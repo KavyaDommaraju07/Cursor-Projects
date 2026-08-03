@@ -130,3 +130,81 @@ export function downloadDataUrl(dataUrl: string, filename: string) {
   link.download = filename
   link.click()
 }
+
+/** Fun stand-in frames when the camera is unavailable (demo mode). */
+export function makeDemoFrame(index: number, filterId: FilterId): string {
+  const width = 960
+  const height = 720
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+
+  const palettes = [
+    ['#146b6e', '#ff7a59', '#ffd166'],
+    ['#0f3d3e', '#c23b3b', '#7ec8c4'],
+    ['#1a5557', '#ffd166', '#ff7a59'],
+    ['#0a2425', '#7ec8c4', '#faf6f0'],
+  ]
+  const [a, b, c] = palettes[index % palettes.length]
+
+  const grad = ctx.createLinearGradient(0, 0, width, height)
+  grad.addColorStop(0, a)
+  grad.addColorStop(0.55, b)
+  grad.addColorStop(1, c)
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, width, height)
+
+  // Soft vignette circles
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath()
+    ctx.fillStyle = `rgba(250, 246, 240, ${0.08 + i * 0.03})`
+    ctx.arc(
+      width * (0.25 + (i % 3) * 0.25),
+      height * (0.3 + (i % 2) * 0.35),
+      80 + i * 30,
+      0,
+      Math.PI * 2,
+    )
+    ctx.fill()
+  }
+
+  // Face stand-in
+  ctx.fillStyle = 'rgba(250, 246, 240, 0.92)'
+  ctx.beginPath()
+  ctx.ellipse(width / 2, height / 2 - 20, 110, 130, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = a
+  ctx.beginPath()
+  ctx.arc(width / 2 - 40, height / 2 - 40, 14, 0, Math.PI * 2)
+  ctx.arc(width / 2 + 40, height / 2 - 40, 14, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.strokeStyle = a
+  ctx.lineWidth = 6
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.arc(width / 2, height / 2 + 20, 36, 0.15 * Math.PI, 0.85 * Math.PI)
+  ctx.stroke()
+
+  ctx.fillStyle = 'rgba(10, 36, 37, 0.75)'
+  ctx.font = '700 28px "Space Mono", monospace'
+  ctx.textAlign = 'center'
+  ctx.fillText(`POSE ${index + 1}`, width / 2, height - 48)
+
+  if (filterId !== 'original') {
+    const filtered = document.createElement('canvas')
+    filtered.width = width
+    filtered.height = height
+    const fctx = filtered.getContext('2d')
+    if (fctx) {
+      fctx.filter = getFilterCss(filterId)
+      fctx.drawImage(canvas, 0, 0)
+      return filtered.toDataURL('image/jpeg', 0.92)
+    }
+  }
+
+  return canvas.toDataURL('image/jpeg', 0.92)
+}

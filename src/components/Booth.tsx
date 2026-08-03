@@ -7,6 +7,7 @@ interface BoothProps {
   videoRef: React.RefObject<HTMLVideoElement | null>
   ready: boolean
   error: string | null
+  demoMode: boolean
   filterId: FilterId
   photos: string[]
   counting: number | null
@@ -15,6 +16,7 @@ interface BoothProps {
   onFilterChange: (id: FilterId) => void
   onStartSequence: () => void
   onRetryCamera: () => void
+  onEnableDemo: () => void
   onBack: () => void
 }
 
@@ -22,6 +24,7 @@ export function Booth({
   videoRef,
   ready,
   error,
+  demoMode,
   filterId,
   photos,
   counting,
@@ -30,6 +33,7 @@ export function Booth({
   onFilterChange,
   onStartSequence,
   onRetryCamera,
+  onEnableDemo,
   onBack,
 }: BoothProps) {
   const [countKey, setCountKey] = useState(0)
@@ -39,7 +43,8 @@ export function Booth({
   }, [counting])
 
   const remaining = SHOTS_PER_STRIP - photos.length
-  const canShoot = ready && !busy && remaining > 0
+  const live = demoMode || ready
+  const canShoot = live && !busy && remaining > 0
 
   return (
     <section className="booth" aria-label="Photobooth session">
@@ -57,13 +62,20 @@ export function Booth({
 
       <div className="booth-main">
         <div className="viewfinder">
-          <video
-            ref={videoRef}
-            playsInline
-            muted
-            autoPlay
-            style={{ filter: getFilterCss(filterId) }}
-          />
+          {demoMode ? (
+            <div className="demo-stage" aria-label="Demo mode preview">
+              <p className="demo-badge">Demo Mode</p>
+              <p className="demo-hint">Strike imaginary poses — the booth will invent the rest.</p>
+            </div>
+          ) : (
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              style={{ filter: getFilterCss(filterId) }}
+            />
+          )}
           <div className="viewfinder-overlay viewfinder-corners" aria-hidden="true">
             <span />
           </div>
@@ -78,14 +90,19 @@ export function Booth({
 
           <div className={`flash-burst${flashing ? ' active' : ''}`} aria-hidden="true" />
 
-          {!ready && (
+          {!live && (
             <div className="camera-status">
               {error ? (
                 <>
                   <p>{error}</p>
-                  <button type="button" className="btn btn-primary" onClick={onRetryCamera}>
-                    Try Again
-                  </button>
+                  <div className="cta-row">
+                    <button type="button" className="btn btn-primary" onClick={onRetryCamera}>
+                      Try Again
+                    </button>
+                    <button type="button" className="btn btn-ghost" onClick={onEnableDemo}>
+                      Demo Mode
+                    </button>
+                  </div>
                 </>
               ) : (
                 <p>Warming up the flash… allow camera access when prompted.</p>

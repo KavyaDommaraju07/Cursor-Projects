@@ -7,6 +7,7 @@ import {
   captureFrame,
   composeStrip,
   downloadDataUrl,
+  makeDemoFrame,
 } from './lib/photo'
 import type { AppStage, FilterId } from './types'
 import { COUNTDOWN_FROM, SHOTS_PER_STRIP } from './types'
@@ -20,6 +21,7 @@ export default function App() {
   const [flashing, setFlashing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [stripUrl, setStripUrl] = useState<string | null>(null)
+  const [demoMode, setDemoMode] = useState(false)
 
   const { videoRef, ready, error, start, stop } = useCamera()
   const sequenceRef = useRef(false)
@@ -38,11 +40,13 @@ export default function App() {
     setCounting(null)
     setBusy(false)
     setFlashing(false)
+    setDemoMode(false)
     setStage('welcome')
   }, [stop])
 
   const enterBooth = useCallback(() => {
     setParting(true)
+    setDemoMode(false)
     window.setTimeout(() => {
       setStage('booth')
       setPhotos([])
@@ -50,6 +54,11 @@ export default function App() {
       void start()
     }, 900)
   }, [start])
+
+  const enableDemo = useCallback(() => {
+    stop()
+    setDemoMode(true)
+  }, [stop])
 
   const wait = (ms: number) =>
     new Promise<void>((resolve) => {
@@ -67,6 +76,14 @@ export default function App() {
   }, [])
 
   const snap = useCallback(async () => {
+    if (demoMode) {
+      setFlashing(true)
+      const frame = makeDemoFrame(photosRef.current.length, filterId)
+      await wait(420)
+      setFlashing(false)
+      return frame
+    }
+
     const video = videoRef.current
     if (!video || video.videoWidth === 0) return null
 
@@ -75,7 +92,7 @@ export default function App() {
     await wait(420)
     setFlashing(false)
     return frame
-  }, [filterId, videoRef])
+  }, [demoMode, filterId, videoRef])
 
   const finishStrip = useCallback(async (shots: string[]) => {
     setBusy(true)
@@ -91,7 +108,8 @@ export default function App() {
   }, [stop])
 
   const startSequence = useCallback(async () => {
-    if (busy || sequenceRef.current || !ready) return
+    if (busy || sequenceRef.current) return
+    if (!demoMode && !ready) return
     sequenceRef.current = true
     setBusy(true)
 
@@ -123,7 +141,7 @@ export default function App() {
       setBusy(false)
       sequenceRef.current = false
     }
-  }, [busy, ready, runCountdown, snap, finishStrip])
+  }, [busy, demoMode, ready, runCountdown, snap, finishStrip])
 
   const handleDownload = () => {
     if (!stripUrl) return
@@ -139,7 +157,7 @@ export default function App() {
     setFlashing(false)
     sequenceRef.current = false
     setStage('booth')
-    void start()
+    if (!demoMode) void start()
   }
 
   return (
@@ -152,6 +170,7 @@ export default function App() {
           videoRef={videoRef}
           ready={ready}
           error={error}
+          demoMode={demoMode}
           filterId={filterId}
           photos={photos}
           counting={counting}
@@ -159,7 +178,11 @@ export default function App() {
           busy={busy}
           onFilterChange={setFilterId}
           onStartSequence={() => void startSequence()}
-          onRetryCamera={() => void start()}
+          onRetryCamera={() => {
+            setDemoMode(false)
+            void start()
+          }}
+          onEnableDemo={enableDemo}
           onBack={goHome}
         />
       )}

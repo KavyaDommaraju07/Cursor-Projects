@@ -156,7 +156,7 @@ img {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 52%;
+  width: 46%;
   z-index: 2;
   background:
     repeating-linear-gradient(
@@ -168,38 +168,55 @@ img {
     );
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
   transition: transform 1.1s var(--ease-out);
+  pointer-events: none;
 }
 
 .curtain-left {
   left: 0;
   transform-origin: left center;
+  transform: translateX(-28%) skewY(0.6deg);
   border-right: 2px solid rgba(0, 0, 0, 0.2);
 }
 
 .curtain-right {
   right: 0;
   transform-origin: right center;
+  transform: translateX(28%) skewY(-0.6deg);
   border-left: 2px solid rgba(0, 0, 0, 0.2);
 }
 
 .welcome.parting .curtain-left {
-  transform: translateX(-88%) skewY(1deg);
+  transform: translateX(-102%) skewY(1deg);
 }
 
 .welcome.parting .curtain-right {
-  transform: translateX(88%) skewY(-1deg);
+  transform: translateX(102%) skewY(-1deg);
 }
 
 .welcome-copy {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 4;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 0.85rem;
-  padding: 3rem 1.5rem 2rem;
+  padding: 3.5rem clamp(1.25rem, 8vw, 4.5rem) 2rem;
   text-align: center;
+}
+
+.welcome-copy::before {
+  content: '';
+  position: absolute;
+  inset: 18% 12%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 36, 37, 0.55) 0%,
+    rgba(10, 36, 37, 0.2) 55%,
+    transparent 75%
+  );
+  pointer-events: none;
+  z-index: -1;
 }
 
 .brand {
@@ -494,6 +511,37 @@ img {
   color: var(--mint-soft);
   max-width: 32ch;
   line-height: 1.45;
+}
+
+.demo-stage {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 122, 89, 0.35), transparent 45%),
+    radial-gradient(circle at 70% 60%, rgba(126, 200, 196, 0.35), transparent 40%),
+    linear-gradient(145deg, #0a2a2b, #146b6e 55%, #0f3d3e);
+}
+
+.demo-badge {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3rem);
+  color: var(--flash);
+  text-shadow: 2px 3px 0 var(--curtain-deep);
+}
+
+.demo-hint {
+  margin: 0;
+  max-width: 28ch;
+  color: var(--mint-soft);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .side-panel {
