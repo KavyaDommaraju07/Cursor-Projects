@@ -26,21 +26,31 @@ export default function App() {
   const { videoRef, ready, error, start, stop } = useCamera()
   const sequenceRef = useRef(false)
   const photosRef = useRef<string[]>([])
+  const filterRef = useRef(filterId)
 
   useEffect(() => {
     photosRef.current = photos
   }, [photos])
 
+  useEffect(() => {
+    filterRef.current = filterId
+  }, [filterId])
+
+  const wait = (ms: number) =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, ms)
+    })
+
   const goHome = useCallback(() => {
     sequenceRef.current = false
     stop()
-    setParting(false)
     setPhotos([])
     setStripUrl(null)
     setCounting(null)
     setBusy(false)
     setFlashing(false)
     setDemoMode(false)
+    setParting(false)
     setStage('welcome')
   }, [stop])
 
@@ -60,26 +70,13 @@ export default function App() {
     setDemoMode(true)
   }, [stop])
 
-  const wait = (ms: number) =>
-    new Promise<void>((resolve) => {
-      window.setTimeout(resolve, ms)
-    })
-
-  const runCountdown = useCallback(async () => {
-    for (let n = COUNTDOWN_FROM; n >= 1; n--) {
-      if (!sequenceRef.current) return false
-      setCounting(n)
-      await wait(900)
-    }
-    setCounting(null)
-    return sequenceRef.current
-  }, [])
-
   const snap = useCallback(async () => {
+    const activeFilter = filterRef.current
+
     if (demoMode) {
       setFlashing(true)
-      const frame = makeDemoFrame(photosRef.current.length, filterId)
-      await wait(420)
+      const frame = makeDemoFrame(photosRef.current.length, activeFilter)
+      await wait(450)
       setFlashing(false)
       return frame
     }
@@ -88,37 +85,47 @@ export default function App() {
     if (!video || video.videoWidth === 0) return null
 
     setFlashing(true)
-    const frame = captureFrame(video, filterId)
-    await wait(420)
+    const frame = captureFrame(video, activeFilter)
+    await wait(450)
     setFlashing(false)
     return frame
-  }, [demoMode, filterId, videoRef])
+  }, [demoMode, videoRef])
 
-  const finishStrip = useCallback(async (shots: string[]) => {
-    setBusy(true)
-    try {
-      const url = await composeStrip(shots)
-      setStripUrl(url)
-      setStage('strip')
-      stop()
-    } finally {
-      setBusy(false)
-      sequenceRef.current = false
-    }
-  }, [stop])
+  const finishStrip = useCallback(
+    async (shots: string[]) => {
+      setBusy(true)
+      try {
+        const url = await composeStrip(shots)
+        setStripUrl(url)
+        setStage('strip')
+        stop()
+      } finally {
+        setBusy(false)
+        sequenceRef.current = false
+      }
+    },
+    [stop],
+  )
 
   const startSequence = useCallback(async () => {
     if (busy || sequenceRef.current) return
     if (!demoMode && !ready) return
+
     sequenceRef.current = true
     setBusy(true)
+    setCounting(null)
 
     let shots = [...photosRef.current]
 
     try {
       while (shots.length < SHOTS_PER_STRIP && sequenceRef.current) {
-        const ok = await runCountdown()
-        if (!ok) break
+        for (let n = COUNTDOWN_FROM; n >= 1; n--) {
+          if (!sequenceRef.current) break
+          setCounting(n)
+          await wait(1000)
+        }
+        if (!sequenceRef.current) break
+        setCounting(null)
 
         const frame = await snap()
         if (!frame) break
@@ -127,7 +134,7 @@ export default function App() {
         setPhotos(shots)
 
         if (shots.length < SHOTS_PER_STRIP) {
-          await wait(550)
+          await wait(650)
         }
       }
 
@@ -135,13 +142,15 @@ export default function App() {
         await finishStrip(shots)
       } else {
         setBusy(false)
+        setCounting(null)
         sequenceRef.current = false
       }
     } catch {
       setBusy(false)
+      setCounting(null)
       sequenceRef.current = false
     }
-  }, [busy, demoMode, ready, runCountdown, snap, finishStrip])
+  }, [busy, demoMode, ready, snap, finishStrip])
 
   const handleDownload = () => {
     if (!stripUrl) return
@@ -163,7 +172,7 @@ export default function App() {
   return (
     <div className="app-shell">
       {stage === 'welcome' && (
-        <Welcome parting={parting} onEnter={enterBooth} />
+        <Welcome key="welcome" parting={parting} onEnter={enterBooth} />
       )}
       {stage === 'booth' && (
         <Booth

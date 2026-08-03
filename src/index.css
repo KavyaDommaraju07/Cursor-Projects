@@ -174,23 +174,23 @@ img {
 .curtain-left {
   left: 0;
   transform-origin: left center;
-  transform: translateX(-28%) skewY(0.6deg);
+  transform: translateX(-30%);
   border-right: 2px solid rgba(0, 0, 0, 0.2);
 }
 
 .curtain-right {
   right: 0;
   transform-origin: right center;
-  transform: translateX(28%) skewY(-0.6deg);
+  transform: translateX(30%);
   border-left: 2px solid rgba(0, 0, 0, 0.2);
 }
 
 .welcome.parting .curtain-left {
-  transform: translateX(-102%) skewY(1deg);
+  transform: translateX(-105%);
 }
 
 .welcome.parting .curtain-right {
-  transform: translateX(102%) skewY(-1deg);
+  transform: translateX(105%);
 }
 
 .welcome-copy {
@@ -629,13 +629,13 @@ img {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: clamp(0.75rem, 2.5vw, 1.5rem);
   animation: rise-in 0.6s var(--ease-out) both;
 }
 
 .strip-layout {
   display: grid;
-  gap: 1.75rem;
+  gap: 1rem;
   justify-items: center;
   width: min(520px, 100%);
 }
@@ -643,14 +643,14 @@ img {
 .strip-layout h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 6vw, 3rem);
+  font-size: clamp(1.75rem, 5vw, 2.6rem);
   color: var(--flash);
   text-align: center;
   text-shadow: 2px 3px 0 var(--curtain-deep);
 }
 
 .strip-layout .result-note {
-  margin: -0.75rem 0 0;
+  margin: 0;
   text-align: center;
   color: var(--mint-soft);
   font-weight: 600;
@@ -658,12 +658,16 @@ img {
 
 .strip-frame {
   position: relative;
-  padding: 0.5rem;
+  padding: 0.35rem;
   animation: strip-drop 0.9s var(--ease-out) both;
 }
 
 .strip-frame img {
-  width: min(280px, 72vw);
+  max-width: min(240px, 58vw);
+  max-height: min(62dvh, 560px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
   border-radius: 2px;
   box-shadow:
     0 4px 0 rgba(0, 0, 0, 0.15),
