@@ -1,30 +1,33 @@
-# Popstrip
+# Kavya’s Personal LifeOS
 
-A whimsical, retro-styled digital photobooth. Step behind the curtain, strike four poses, and download a classic photo strip.
+Day-to-day dashboard and action layer for personal life. Not Hexa’s operating system. Not a notes app — Obsidian, Notion, and GoodNotes stay the writing layer; this app only reads context.
 
-## Run locally
+## Run
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173`). Camera access requires a secure context (localhost or HTTPS).
+Then open the Vite URL (usually `http://localhost:5173`).
 
-## Features
+## What’s in here
 
-- Live camera preview with mirrored selfie view
-- Six film looks: Clean, Vintage, Noir, Candy, Mint, Sunny
-- 3–2–1 countdown and flash for each of four shots
-- Composed vertical booth strip with brand footer
-- Download as PNG, retake, or return home
-- Demo Mode when the camera is unavailable (still runs the full strip flow)
+- Nine modules (Work, Health, Finance, Learn, Study, Passions, Relationships, Family, Adhoc)
+- Morning / nightly briefs
+- Daily broadsheet + Sunday *Inky Edit*, archived in-app
+- Goals → clarifying questions → proposed milestones/actions → **approval queue**
+- 10 PM finance (Fold / INDmoney adapters) and health (Metrics & Goals) pull
+- Context chatbot with life-recalibration that never auto-applies
+- Monthly / quarterly / annual reviews
+
+Connectors ship in **demo mode** until OAuth and MCP credentials are attached. Calendar and mail writes always go through propose-then-confirm.
 
 ## Scripts
 
-| Command           | Description                    |
-| ----------------- | ------------------------------ |
-| `npm run dev`     | Start the Vite dev server      |
-| `npm run build`   | Typecheck and production build |
-| `npm run preview` | Preview the production build   |
-| `npm run lint`    | Run oxlint                     |
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm test` | Domain tests (health conflicts, finance taxonomy, curriculum, news validator) |
+| `npm run build` | Typecheck + production build |
+| `npm run preview` | Preview production build |
